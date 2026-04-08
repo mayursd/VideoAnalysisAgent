@@ -1,0 +1,19 @@
+[project]
+name = "property-video-agent"
+version = "0.1.0"
+description = "Standalone property video analysis pipeline."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "reportlab>=4.4.0",
+]
+
+[project.scripts]
+property-video-email-monitor = "scripts.email_monitor:main"
+property-video-coordinator = "scripts.pipeline_coordinator:main"
+property-video-demo = "scripts.demo_run:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+

@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "agents": [
+    {
+      "id": "email_monitor",
+      "kind": "service_agent",
+      "role": "Property Inbox Monitor",
+      "description": "Poll Gmail MCP, detect candidate inspection emails, and emit candidate batch JSON.",
+      "entrypoint": "/Users/mayurdeshmukh/.openclaw/workspace-property-video/scripts/email_monitor.py"
+    },
+    {
+      "id": "pipeline_coordinator",
+      "kind": "orchestrator_agent",
+      "role": "Property Video Workflow Coordinator",
+      "description": "Coordinate run directories, sequencing, budget checks, and per-run summaries.",
+      "entrypoint": "/Users/mayurdeshmukh/.openclaw/workspace-property-video/scripts/pipeline_coordinator.py"
+    },
+    {
+      "id": "video_analyzer",
+      "kind": "isolated_worker_agent",
+      "role": "Property Inspection Analyst",
+      "provider_stage": "video_analysis",
+      "description": "Gemini-style structured inspection analysis over a property walkthrough video."
+    },
+    {
+      "id": "report_generator",
+      "kind": "isolated_worker_agent",
+      "role": "Property Report Writer",
+      "provider_stage": "report_generation",
+      "description": "Claude-style owner-facing report generation from structured inspection analysis."
+    },
+    {
+      "id": "alert_detector",
+      "kind": "isolated_worker_agent",
+      "role": "Property Risk Assessor",
+      "provider_stage": "alert_detection",
+      "description": "Claude-style alert extraction that isolates urgent or actionable property issues."
+    },
+    {
+      "id": "budget_gate",
+      "kind": "service_agent",
+      "role": "Provider Budget Gate",
+      "description": "Enforce provider monthly caps before each AI-stage call and record spend in token_log.",
+      "entrypoint": "/Users/mayurdeshmukh/.openclaw/workspace-property-video/scripts/budget_gate.py"
+    }
+  ]
+}

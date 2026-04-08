@@ -1,0 +1,17 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.pyo
+*.db
+.DS_Store
+
+Runs/*
+!Runs/.gitkeep
+Report/*
+!Report/.gitkeep
+state/*.db
+state/*.sqlite
+state/*.sqlite3
+demo_assets/*
+!demo_assets/.gitkeep

@@ -1,0 +1,28 @@
+{
+  "properties": [
+    {
+      "id": "prop-elm-street",
+      "name": "Elm Street House",
+      "address": "123 Elm Street, Chicago, IL 60611",
+      "email_id": "prop-elm@imo.example",
+      "destination_inbox": "prop-elm@imo.example",
+      "owner_email": "frank@example.com",
+      "agency_name": "Northside Inspection Agency",
+      "agency_domains": [
+        "inspectionagency.example"
+      ],
+      "source": "property_video_management"
+    },
+    {
+      "id": "prop-1240-rockland-st-helena",
+      "name": "1240 Rockland St. Helena",
+      "address": "1240 Rockland, St. Helena, CA",
+      "email_id": "mayurdlof@gmail.com",
+      "destination_inbox": "mayurdlof@gmail.com",
+      "owner_email": "mayurdlof@gmail.com",
+      "agency_name": "Direct Inbox Intake",
+      "agency_domains": [],
+      "source": "property_video_management"
+    }
+  ]
+}

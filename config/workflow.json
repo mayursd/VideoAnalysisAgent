@@ -1,0 +1,76 @@
+{
+  "workflow_name": "Property Video Management",
+  "version": "1.0.0",
+  "paths": {
+    "runs_dir": "Runs",
+    "budget_db": "state/budget.db",
+    "properties_config": "config/properties.json",
+    "budget_config": "config/budget.json",
+    "internal_agents_config": "config/internal_agents.json",
+    "reports_dir": "Report"
+  },
+  "email_monitor": {
+    "mcp_server": "zapier",
+    "tool": "gmail_find_email",
+    "gmail_query": "in:inbox is:unread",
+    "subject_filters": [],
+    "sender_domains": [],
+    "attachment_extensions": [
+      ".mp4",
+      ".mov",
+      ".m4v",
+      ".avi"
+    ],
+    "max_attachment_mb": 0
+  },
+  "video_evidence": {
+    "download_timeout_seconds": 120,
+    "ffmpeg_path": "/opt/homebrew/bin/ffmpeg",
+    "ffprobe_path": "/opt/homebrew/bin/ffprobe",
+    "max_frames": 12,
+    "analysis_frame_limit": 8,
+    "min_frame_interval_seconds": 8,
+    "max_width_px": 1280,
+    "worker_stage_root": "Runs/.runtime-input"
+  },
+  "providers": {
+    "video_analysis": {
+      "provider": "google",
+      "model": "google/gemini-2.5-flash",
+      "worker_agent_id": "property-video-analyzer",
+      "prompt_file": "prompts/video_analyzer.txt",
+      "schema_file": "schemas/video_analysis.schema.json",
+      "estimated_cost_usd": 0.85,
+      "pricing_usd_per_1m_tokens": {
+        "input": 0.30,
+        "cached_input": 0.03,
+        "output": 2.50
+      }
+    },
+    "report_generation": {
+      "provider": "openai",
+      "model": "openai/gpt-5-mini",
+      "worker_agent_id": "property-video-reporter",
+      "prompt_file": "prompts/report_generator.txt",
+      "estimated_cost_usd": 0.35,
+      "pricing_usd_per_1m_tokens": {
+        "input": 0.25,
+        "cached_input": 0.025,
+        "output": 2.00
+      }
+    },
+    "alert_detection": {
+      "provider": "openai",
+      "model": "openai/gpt-5-mini",
+      "worker_agent_id": "property-video-alert-detector",
+      "prompt_file": "prompts/alert_detector.txt",
+      "schema_file": "schemas/alerts.schema.json",
+      "estimated_cost_usd": 0.12,
+      "pricing_usd_per_1m_tokens": {
+        "input": 0.25,
+        "cached_input": 0.025,
+        "output": 2.00
+      }
+    }
+  }
+}

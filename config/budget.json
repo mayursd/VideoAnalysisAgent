@@ -1,0 +1,9 @@
+{
+  "monthly_caps_usd": {
+    "google": 20.0,
+    "gemini": 20.0,
+    "claude": 20.0,
+    "openai": 20.0
+  },
+  "default_currency": "USD"
+}

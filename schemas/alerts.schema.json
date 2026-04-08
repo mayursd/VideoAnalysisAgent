@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Property Alerts",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "alert_id",
+      "visit_id",
+      "property_id",
+      "severity",
+      "location",
+      "description",
+      "recommended_action",
+      "timeframe"
+    ],
+    "properties": {
+      "alert_id": {
+        "type": "string"
+      },
+      "visit_id": {
+        "type": "string"
+      },
+      "property_id": {
+        "type": "string"
+      },
+      "severity": {
+        "type": "string",
+        "enum": ["critical", "high", "medium", "low"]
+      },
+      "location": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "recommended_action": {
+        "type": "string"
+      },
+      "timeframe": {
+        "type": "string",
+        "enum": ["immediately", "within_7_days", "within_30_days", "monitor"]
+      },
+      "resolved": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  }
+}

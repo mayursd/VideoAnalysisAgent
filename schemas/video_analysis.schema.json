@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Property Video Analysis",
+  "type": "object",
+  "required": [
+    "analysis_id",
+    "property_id",
+    "visit_id",
+    "model_provider",
+    "rooms",
+    "issues",
+    "overall_condition_score",
+    "summary"
+  ],
+  "properties": {
+    "analysis_id": {
+      "type": "string"
+    },
+    "property_id": {
+      "type": "string"
+    },
+    "visit_id": {
+      "type": "string"
+    },
+    "model_provider": {
+      "type": "string",
+      "enum": ["gemini", "openai", "mock", "fixture"]
+    },
+    "video_source": {
+      "type": "object",
+      "properties": {
+        "message_id": { "type": "string" },
+        "attachment_name": { "type": "string" },
+        "attachment_mime_type": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "overall_condition_score": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "summary": {
+      "type": "string"
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "condition_score", "observations"],
+        "properties": {
+          "name": { "type": "string" },
+          "condition_score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "observations": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "issue_id",
+          "severity",
+          "location",
+          "description",
+          "recommended_action",
+          "timeframe",
+          "evidence",
+          "evidence_frames"
+        ],
+        "properties": {
+          "issue_id": { "type": "string" },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "location": { "type": "string" },
+          "description": { "type": "string" },
+          "recommended_action": { "type": "string" },
+          "timeframe": {
+            "type": "string",
+            "enum": ["immediately", "within_7_days", "within_30_days", "monitor"]
+          },
+          "evidence": { "type": "string" },
+          "evidence_frames": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["frame", "caption", "confidence"],
+              "properties": {
+                "frame": { "type": "string" },
+                "caption": { "type": "string" },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "missing_coverage": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}
