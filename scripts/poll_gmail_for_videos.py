@@ -58,6 +58,46 @@ def attachment_is_video(attachment: dict[str, Any], extensions: list[str], max_m
     ) and size_allowed
 
 
+def collect_attachment_items(result: dict[str, Any]) -> list[dict[str, Any]]:
+    raw_sources = [
+        result.get("attachments"),
+        result.get("files"),
+        result.get("attachmentsArray"),
+        result.get("all_attachments"),
+        result.get("allAttachments"),
+    ]
+    numbered_attachments = [
+        value
+        for key, value in result.items()
+        if re.fullmatch(r"attachment_\d+", str(key))
+    ]
+    raw_sources.extend(numbered_attachments)
+    collected: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str]] = set()
+    for source in raw_sources:
+        items: list[Any]
+        if isinstance(source, list):
+            items = source
+        elif isinstance(source, dict):
+            items = source.get("items") or source.get("attachments") or source.get("files") or []
+            if not isinstance(items, list):
+                items = [source]
+        else:
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            filename = str(item.get("filename") or item.get("name") or item.get("truncatedFileName") or "")
+            mime_type = str(item.get("mimeType") or item.get("mime_type") or item.get("contentType") or "")
+            attachment_id = str(item.get("id") or item.get("attachmentId") or item.get("attachment_id") or item.get("fileId") or "")
+            dedupe_key = (filename, mime_type, attachment_id)
+            if dedupe_key in seen:
+                continue
+            seen.add(dedupe_key)
+            collected.append(item)
+    return collected
+
+
 def resolve_property(email_record: dict[str, Any], properties: list[dict[str, Any]]) -> dict[str, Any] | None:
     headers = normalize_address_list(get_nested(email_record, "to", "toEmails", "deliveredTo"))
     for prop in properties:
@@ -148,14 +188,14 @@ def extract_candidates(mcp_payload: dict[str, Any], workflow: dict[str, Any], pr
     monitor = workflow["email_monitor"]
     candidates: list[dict[str, Any]] = []
     for result in mcp_payload.get("results", []):
-        attachments = result.get("attachments") or result.get("files") or []
+        attachments = collect_attachment_items(result)
         video_attachments = [
             {
-                "filename": item.get("filename") or item.get("name") or "video.mp4",
-                "mime_type": item.get("mimeType") or item.get("mime_type") or "video/mp4",
-                "size_bytes": int(item.get("sizeBytes") or item.get("size_bytes") or 0),
-                "attachment_id": item.get("id") or item.get("attachmentId"),
-                "download_url": item.get("downloadUrl") or item.get("url"),
+                "filename": item.get("filename") or item.get("name") or item.get("truncatedFileName") or "video.mp4",
+                "mime_type": item.get("mimeType") or item.get("mime_type") or item.get("contentType") or "video/mp4",
+                "size_bytes": int(item.get("sizeBytes") or item.get("size_bytes") or item.get("size") or 0),
+                "attachment_id": item.get("id") or item.get("attachmentId") or item.get("attachment_id"),
+                "download_url": item.get("downloadUrl") or item.get("url") or item.get("attachment"),
             }
             for item in attachments
             if attachment_is_video(item, monitor["attachment_extensions"], monitor["max_attachment_mb"])
