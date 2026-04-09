@@ -9,6 +9,7 @@ from alert_detector import normalize_alerts
 from budget_gate import calculate_actual_cost, check_budget, record_cost
 from common import chicago_timestamp_slug, ensure_dir, load_json, resolve_workflow, safe_report_name, utc_now, write_json
 from report_generator import run_report_generator
+from send_report_email import deliver_report_email
 from video_analyzer import run_video_analyzer
 from video_evidence import build_video_evidence
 
@@ -31,6 +32,7 @@ def main() -> int:
     parser.add_argument("--analysis-mode", choices=["worker", "mock", "fixture"], default="mock")
     parser.add_argument("--fixture-dir", default=None, help="Optional fixture directory for analysis mode")
     parser.set_defaults(record_estimated_cost=True)
+    parser.set_defaults(send_report_email=True)
     parser.add_argument(
         "--record-estimated-cost",
         dest="record_estimated_cost",
@@ -42,6 +44,18 @@ def main() -> int:
         dest="record_estimated_cost",
         action="store_false",
         help="Disable estimated cost recording for this run.",
+    )
+    parser.add_argument(
+        "--send-report-email",
+        dest="send_report_email",
+        action="store_true",
+        help="Send the generated report to the property's owner_email (default: on).",
+    )
+    parser.add_argument(
+        "--no-send-report-email",
+        dest="send_report_email",
+        action="store_false",
+        help="Disable report email delivery for this run.",
     )
     args = parser.parse_args()
 
@@ -235,13 +249,54 @@ def main() -> int:
             )
             run_summary["steps"][-1]["cost"] = alert_cost
 
-        run_summary["status"] = "completed"
+        report_email_path = run_dir / "report_email.json"
+        if args.send_report_email:
+            try:
+                report_email = deliver_report_email(
+                    workflow,
+                    candidate,
+                    report_manifest,
+                    alerts_payload,
+                )
+                write_json(report_email_path, report_email)
+                run_summary["steps"].append({
+                    "stage": "report_delivery",
+                    "output": str(report_email_path),
+                    "status": report_email.get("status", "unknown"),
+                    "recipient": report_email.get("recipient"),
+                    "reason": report_email.get("reason"),
+                })
+                if report_email.get("status") == "failed":
+                    run_summary["status"] = "completed_with_report_delivery_error"
+            except Exception as exc:
+                write_json(report_email_path, {
+                    "status": "failed",
+                    "error": str(exc),
+                    "created_at": utc_now(),
+                })
+                run_summary["steps"].append({
+                    "stage": "report_delivery",
+                    "output": str(report_email_path),
+                    "status": "failed",
+                    "error": str(exc),
+                })
+                run_summary["status"] = "completed_with_report_delivery_error"
+        else:
+            run_summary["steps"].append({
+                "stage": "report_delivery",
+                "status": "skipped",
+                "reason": "disabled_by_flag",
+            })
+
+        if run_summary["status"] == "processing":
+            run_summary["status"] = "completed"
         run_summary["finished_at"] = utc_now()
         run_summary["artifacts"] = {
             "candidate": str(candidate_path),
             "analysis": str(analysis_path),
             "report_manifest": str(report_manifest_path),
             "alerts": str(alerts_path),
+            "report_email": str(report_email_path) if args.send_report_email else None,
         }
         write_json(run_dir / "run_summary.json", run_summary)
         summary_runs.append(run_summary)

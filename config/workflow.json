@@ -13,8 +13,12 @@
     "mcp_server": "zapier",
     "tool": "gmail_find_email",
     "gmail_query": "in:inbox is:unread",
-    "subject_filters": [],
-    "sender_domains": [],
+    "subject_filters": [
+
+    ],
+    "sender_domains": [
+
+    ],
     "attachment_extensions": [
       ".mp4",
       ".mov",
@@ -42,9 +46,9 @@
       "schema_file": "schemas/video_analysis.schema.json",
       "estimated_cost_usd": 0.85,
       "pricing_usd_per_1m_tokens": {
-        "input": 0.30,
+        "input": 0.3,
         "cached_input": 0.03,
-        "output": 2.50
+        "output": 2.5
       }
     },
     "report_generation": {
@@ -56,7 +60,7 @@
       "pricing_usd_per_1m_tokens": {
         "input": 0.25,
         "cached_input": 0.025,
-        "output": 2.00
+        "output": 2.0
       }
     },
     "alert_detection": {
@@ -69,8 +73,36 @@
       "pricing_usd_per_1m_tokens": {
         "input": 0.25,
         "cached_input": 0.025,
-        "output": 2.00
+        "output": 2.0
       }
+    }
+  },
+  "report_delivery": {
+    "enabled": true,
+    "transport": "smtp",
+    "from_name": "Property Video Agent",
+    "body_type": "plain_text",
+    "cc": [
+
+    ],
+    "bcc": [
+
+    ],
+    "subject_template": "Property inspection report: {property_name}",
+    "body_template": "Hello,\n\nAttached is the latest property inspection report for {property_name}.\n\nProperty: {property_name}\nAddress: {property_address}\nVisit ID: {visit_id}\nOverall condition score: {overall_score}/10\nIssues flagged: {issue_count}\nAlerts created: {alert_count}\nGenerated at: {generated_at}\n\nRegards,\nProperty Video Agent",
+    "smtp": {
+      "host_env": "SMTP_HOST",
+      "port_env": "SMTP_PORT",
+      "port": 587,
+      "username_env": "SMTP_USERNAME",
+      "password_env": "SMTP_PASSWORD",
+      "from_email_env": "SMTP_FROM_EMAIL",
+      "from_name_env": "SMTP_FROM_NAME",
+      "reply_to_env": "SMTP_REPLY_TO",
+      "use_starttls_env": "SMTP_USE_TLS",
+      "use_ssl_env": "SMTP_USE_SSL",
+      "use_ssl": false,
+      "use_starttls": true
     }
   }
 }

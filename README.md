@@ -90,3 +90,31 @@ What is not bundled yet:
 
 The `worker` mode path is intentionally disabled in this repo until direct provider adapters are added.
 
+
+## SMTP Report Delivery
+
+Generated PDF reports can be emailed directly from the local machine over SMTP.
+
+Set these environment variables before running the coordinator:
+
+```bash
+export SMTP_HOST=smtp.gmail.com
+export SMTP_PORT=587
+export SMTP_USERNAME=your-email@gmail.com
+export SMTP_PASSWORD=your-app-password
+export SMTP_FROM_EMAIL=your-email@gmail.com
+export SMTP_FROM_NAME="Property Inspection Agent"
+export SMTP_REPLY_TO=your-email@gmail.com
+export SMTP_USE_TLS=true
+export SMTP_USE_SSL=false
+```
+
+Per-property recipients live in `config/properties.json`:
+
+- `report_recipients`: primary `to` list for that property
+- `report_cc`: property-specific CC list
+- `report_bcc`: property-specific BCC list
+
+If `report_recipients` is empty, the pipeline falls back to `owner_email`.
+
+Report email delivery is enabled by default. Use `--no-send-report-email` if you want to generate artifacts without sending the PDF.

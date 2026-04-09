@@ -11,7 +11,16 @@
       "agency_domains": [
         "inspectionagency.example"
       ],
-      "source": "property_video_management"
+      "source": "property_video_management",
+      "report_recipients": [
+
+      ],
+      "report_cc": [
+
+      ],
+      "report_bcc": [
+
+      ]
     },
     {
       "id": "prop-1240-rockland-st-helena",
@@ -21,8 +30,23 @@
       "destination_inbox": "mayurdlof@gmail.com",
       "owner_email": "mayurdlof@gmail.com",
       "agency_name": "Direct Inbox Intake",
-      "agency_domains": [],
-      "source": "property_video_management"
+      "agency_domains": [
+
+      ],
+      "source": "property_video_management",
+      "report_recipients": [
+        "mayurdlof@gmail.com",
+        "mdeshmukh@lofllc.com",
+        "frankrad@gmail.com",
+        "chandan@lofllc.com",
+        "jtrzesniak@lofllc.com"
+      ],
+      "report_cc": [
+
+      ],
+      "report_bcc": [
+
+      ]
     }
   ]
 }
