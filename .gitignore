@@ -5,6 +5,18 @@ __pycache__/
 *.pyo
 *.db
 .DS_Store
+Thumbs.db
+*.log
+node_modules/
+dist/
+target/
+.idea/
+TEST*.xml
+*.class
+*.jar
+*.app
+*.exe
+*.war
 
 Runs/*
 !Runs/.gitkeep
@@ -15,3 +27,9 @@ state/*.sqlite
 state/*.sqlite3
 demo_assets/*
 !demo_assets/.gitkeep
+*.mp4
+*.tiff
+*.avi
+*.flv
+*.mov
+*.wmv

@@ -1,0 +1,72 @@
+CREATE TABLE Property (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    address TEXT NOT NULL,
+    email_id TEXT NOT NULL UNIQUE,
+    agency_id TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE Visit (
+    id TEXT PRIMARY KEY,
+    property_id TEXT NOT NULL,
+    visit_date DATE,
+    agency_name TEXT,
+    inspector_name TEXT,
+    video_url TEXT,
+    video_hash TEXT UNIQUE,
+    status TEXT NOT NULL CHECK (
+        status IN ('pending', 'processing', 'completed', 'failed', 'duplicate')
+    ),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    processed_at DATETIME,
+    FOREIGN KEY (property_id) REFERENCES Property(id)
+);
+
+CREATE TABLE Report (
+    id TEXT PRIMARY KEY,
+    visit_id TEXT NOT NULL UNIQUE,
+    overall_score INTEGER CHECK (overall_score BETWEEN 1 AND 10),
+    rooms_checked TEXT,              -- JSON array
+    condition_per_room TEXT,         -- JSON object
+    summary_text TEXT,
+    full_report_text TEXT,
+    pdf_path TEXT,
+    raw_gemini_json TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (visit_id) REFERENCES Visit(id)
+);
+
+CREATE TABLE Alert (
+    id TEXT PRIMARY KEY,
+    visit_id TEXT NOT NULL,
+    severity TEXT NOT NULL CHECK (
+        severity IN ('critical', 'high', 'medium', 'low')
+    ),
+    location TEXT,
+    description TEXT NOT NULL,
+    recommended_action TEXT,
+    timeframe TEXT CHECK (
+        timeframe IN ('immediately', 'within_7_days', 'within_30_days')
+    ),
+    resolved INTEGER NOT NULL DEFAULT 0 CHECK (resolved IN (0, 1)),
+    resolved_at DATETIME,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (visit_id) REFERENCES Visit(id)
+);
+
+CREATE TABLE TokenLog (
+    id TEXT PRIMARY KEY,
+    visit_id TEXT,
+    provider TEXT NOT NULL CHECK (
+        provider IN ('gemini', 'claude', 'openai')
+    ),
+    tokens_in INTEGER NOT NULL DEFAULT 0,
+    tokens_out INTEGER NOT NULL DEFAULT 0,
+    cost_usd REAL NOT NULL DEFAULT 0,
+    job_type TEXT NOT NULL CHECK (
+        job_type IN ('video_analysis', 'report_gen', 'alert_detection', 'other')
+    ),
+    called_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (visit_id) REFERENCES Visit(id)
+);
